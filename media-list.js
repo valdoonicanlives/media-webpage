@@ -14,7 +14,7 @@
 window.FAMILY_MEDIA = {
   photos: [
      { file: "maud-85Third.jpg", title: "Maud-at-third-street" },
-    // { file: "birthday.jpg", title: "Birthday celebrations" }
+     { file: "Maud-West-View.jpg", title: "Maud-West-View" }
   ],
   music: [
      { file: "Death-on-Two-Legs.mp3", title: "Death-0n-two-legs", artist: "Queen" },
