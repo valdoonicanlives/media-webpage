@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Lens — Personal Photo & Video Portfolio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        stone: {
+                            50: '#fafaf9',
+                            100: '#f5f5f4',
+                            200: '#e7e5e4',
+                            800: '#292524',
+                            900: '#1c1917',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom smooth transitions and masonry helpers */
+        body {
+            background-color: #fafaf9;
+            color: #1c1917;
+            overflow-x: hidden;
+        }
+        .masonry-grid {
+            column-count: 1;
+            column-gap: 1.5rem;
+        }
+        @media (min-width: 640px) {
+            .masonry-grid {
+                column-count: 2;
+            }
+        }
+        @media (min-width: 1024px) {
+            .masonry-grid {
+                column-count: 3;
+            }
+        }
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Hide scrollbars cleanly where needed */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col selection:bg-stone-900 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-stone-50/85 border-b border-stone-200/80 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-4 flex items-center justify-between">
+            <!-- Main Navigation Tabs (Photos, Videos, Music, Music 2) -->
+            <nav class="flex items-center bg-stone-200/70 p-1 rounded-full border border-stone-200 overflow-x-auto no-scrollbar max-w-full" aria-label="Primary Navigation">
+                <button id="nav-photos" onclick="switchTab('photos')" 
+                    class="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 bg-white text-stone-900 shadow-sm shrink-0">
+                    <i data-lucide="image" class="w-4 h-4"></i>
+                    <span>Photos</span>
+                </button>
+                <button id="nav-videos" onclick="switchTab('videos')" 
+                    class="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 text-stone-600 hover:text-stone-900 shrink-0">
+                    <i data-lucide="film" class="w-4 h-4"></i>
+                    <span>Videos</span>
+                </button>
+                <button id="nav-music" onclick="switchTab('music')" 
+                    class="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 text-stone-600 hover:text-stone-900 shrink-0">
+                    <i data-lucide="music" class="w-4 h-4"></i>
+                    <span>Music</span>
+                </button>
+                <button id="nav-music2" onclick="switchTab('music2')" 
+                    class="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 text-stone-600 hover:text-stone-900 shrink-0">
+                    <i data-lucide="disc-3" class="w-4 h-4"></i>
+                    <span>Music 2</span>
+                </button>
+            </nav>
+
+            <!-- Quick Action Button (Context-Aware) -->
+            <div class="hidden md:flex items-center">
+                <button id="header-add-btn" onclick="openAddModal()" 
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-sm font-medium shadow-sm hover:shadow transition-all active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span id="header-add-label">Add Photo</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification Banner (Replaces alert()) -->
+    <div id="toast-banner" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-stone-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-stone-700">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span id="toast-message">Media added to your portfolio</span>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+        <!-- ========================================== -->
+        <!-- PAGE 1: PHOTOS GALLERY                     -->
+        <!-- ========================================== -->
+        <section id="page-photos" class="fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900">Photos</h1>
+                    <p class="text-sm sm:text-base text-stone-500 mt-1">Captured moments, landscapes, and architectural studies.</p>
+                </div>
+
+                <!-- Category Filter Pills & Mobile Add Button -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="filterPhotos('All')" data-filter="All" class="filter-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-stone-900 text-white transition-all shadow-sm">All</button>
+                    <button onclick="filterPhotos('Nature')" data-filter="Nature" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:text-stone-900 transition-all">Nature</button>
+                    <button onclick="filterPhotos('Architecture')" data-filter="Architecture" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:text-stone-900 transition-all">Architecture</button>
+                    <button onclick="filterPhotos('Travel')" data-filter="Travel" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:text-stone-900 transition-all">Travel</button>
+                    <button onclick="openAddPhotoModal()" class="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-stone-900 text-white">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+                    </button>
+                </div>
+            </div>
+
+            <!-- Masonry Photo Grid -->
+            <div id="photo-grid" class="masonry-grid"></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PAGE 2: VIDEOS SHOWCASE                    -->
+        <!-- ========================================== -->
+        <section id="page-videos" class="hidden fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900">Videos</h1>
+                    <p class="text-sm sm:text-base text-stone-500 mt-1">Short films, visual diaries, and motion reels.</p>
+                </div>
+                <button onclick="openAddVideoModal()" class="md:hidden self-start inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium bg-stone-900 text-white">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Video
+                </button>
+            </div>
+
+            <!-- Responsive Video Cards Grid -->
+            <div id="video-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8"></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PAGE 3: MUSIC CATALOG                      -->
+        <!-- ========================================== -->
+        <section id="page-music" class="hidden fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900">Music</h1>
+                    <p class="text-sm sm:text-base text-stone-500 mt-1">Original compositions, ambient soundscapes, and downloadable tracks.</p>
+                </div>
+
+                <!-- Genre Filter Pills -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="filterMusic('All')" data-music-filter="All" class="music-filter-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-stone-900 text-white transition-all shadow-sm">All</button>
+                    <button onclick="filterMusic('Ambient')" data-music-filter="Ambient" class="music-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:text-stone-900 transition-all">Ambient</button>
+                    <button onclick="filterMusic('Electronic')" data-music-filter="Electronic" class="music-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:text-stone-900 transition-all">Electronic</button>
+                    <button onclick="filterMusic('Acoustic')" data-music-filter="Acoustic" class="music-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:text-stone-900 transition-all">Acoustic</button>
+                    <button onclick="openAddMusicModal('music')" class="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-stone-900 text-white">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+                    </button>
+                </div>
+            </div>
+
+            <!-- Music Tracklist Container -->
+            <div class="bg-white rounded-3xl border border-stone-200/90 shadow-sm overflow-hidden">
+                <div class="hidden sm:grid grid-cols-12 gap-4 px-6 py-3.5 bg-stone-50/80 border-b border-stone-200/80 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                    <div class="col-span-5">Track</div>
+                    <div class="col-span-3">Genre</div>
+                    <div class="col-span-2 text-right">Duration</div>
+                    <div class="col-span-2 text-right">Actions</div>
+                </div>
+                <div id="music-list" class="divide-y divide-stone-100"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PAGE 4: MUSIC 2 LIBRARY                    -->
+        <!-- ========================================== -->
+        <section id="page-music2" class="hidden fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900">Music 2</h1>
+                    <p class="text-sm sm:text-base text-stone-500 mt-1">Electronic beats, synthwave sessions, and chill instrumentals.</p>
+                </div>
+
+                <!-- Genre Filter Pills -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="filterMusic2('All')" data-music2-filter="All" class="music2-filter-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-stone-900 text-white transition-all shadow-sm">All</button>
+                    <button onclick="filterMusic2('Electronic')" data-music2-filter="Electronic" class="music2-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:text-stone-900 transition-all">Electronic</button>
+                    <button onclick="filterMusic2('Synthwave')" data-music2-filter="Synthwave" class="music2-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:text-stone-900 transition-all">Synthwave</button>
+                    <button onclick="filterMusic2('Lo-Fi')" data-music2-filter="Lo-Fi" class="music2-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:text-stone-900 transition-all">Lo-Fi</button>
+                    <button onclick="filterMusic2('Chill')" data-music2-filter="Chill" class="music2-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:text-stone-900 transition-all">Chill</button>
+                    <button onclick="openAddMusicModal('music2')" class="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-stone-900 text-white">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+                    </button>
+                </div>
+            </div>
+
+            <!-- Music 2 Tracklist Container -->
+            <div class="bg-white rounded-3xl border border-stone-200/90 shadow-sm overflow-hidden">
+                <div class="hidden sm:grid grid-cols-12 gap-4 px-6 py-3.5 bg-stone-50/80 border-b border-stone-200/80 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                    <div class="col-span-5">Track</div>
+                    <div class="col-span-3">Genre</div>
+                    <div class="col-span-2 text-right">Duration</div>
+                    <div class="col-span-2 text-right">Actions</div>
+                </div>
+                <div id="music2-list" class="divide-y divide-stone-100"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer id="main-footer" class="border-t border-stone-200/80 py-8 mt-auto transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+            <p>&copy; 2026 Personal Media Portfolio. All rights reserved.</p>
+            <p>Photos &bull; Videos &bull; Music &bull; Music 2</p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- DOCKED BOTTOM AUDIO PLAYER BAR             -->
+    <!-- ========================================== -->
+    <div id="audio-player-bar" class="fixed bottom-0 inset-x-0 z-40 hidden bg-stone-950/95 backdrop-blur-lg border-t border-stone-800 text-white px-4 sm:px-6 py-3 shadow-2xl">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <!-- Track Metadata -->
+            <div class="flex items-center gap-3 w-full sm:w-1/3 min-w-0">
+                <div class="relative w-11 h-11 rounded-xl overflow-hidden bg-stone-800 shrink-0">
+                    <img id="player-cover" src="" alt="Track Cover" class="w-full h-full object-cover">
+                    <div id="player-eq-badge" class="hidden absolute inset-0 bg-black/45 flex items-center justify-center">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    </div>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                        <h4 id="player-title" class="font-display font-semibold text-sm text-white truncate">Select a track</h4>
+                        <span id="player-source-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">Music 2</span>
+                    </div>
+                    <p id="player-artist" class="text-xs text-stone-400 truncate">Studio Lens</p>
+                </div>
+            </div>
+
+            <!-- Transport Controls & Seek Bar -->
+            <div class="flex flex-col items-center w-full sm:w-1/3 gap-1.5">
+                <div class="flex items-center gap-4">
+                    <button onclick="playPrevTrack()" class="text-stone-400 hover:text-white transition-colors" aria-label="Previous track">
+                        <i data-lucide="skip-back" class="w-4 h-4"></i>
+                    </button>
+                    <button id="player-play-pause-btn" onclick="togglePlayPause()" class="w-9 h-9 rounded-full bg-white text-stone-950 hover:scale-105 transition-transform flex items-center justify-center shadow" aria-label="Play or Pause">
+                        <i data-lucide="play" class="w-4 h-4 fill-stone-950 ml-0.5"></i>
+                    </button>
+                    <button onclick="playNextTrack()" class="text-stone-400 hover:text-white transition-colors" aria-label="Next track">
+                        <i data-lucide="skip-forward" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="flex items-center gap-2.5 w-full max-w-md">
+                    <span id="player-current-time" class="text-[11px] font-mono text-stone-400 w-9 text-right">0:00</span>
+                    <input id="player-seek-bar" type="range" min="0" max="100" value="0" oninput="seekAudio(this.value)"
+                        class="w-full h-1.5 bg-stone-700 rounded-lg appearance-none cursor-pointer accent-emerald-400">
+                    <span id="player-total-time" class="text-[11px] font-mono text-stone-400 w-9">0:00</span>
+                </div>
+            </div>
+
+            <!-- Download, Volume & Close Player -->
+            <div class="hidden sm:flex items-center justify-end gap-3 w-1/3">
+                <button onclick="downloadActiveTrack()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-800 hover:bg-emerald-600 text-xs font-medium text-stone-200 hover:text-white transition-colors" title="Download current track">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Download</span>
+                </button>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="volume-2" class="w-4 h-4 text-stone-400"></i>
+                    <input type="range" min="0" max="1" step="0.05" value="0.8" oninput="setAudioVolume(this.value)"
+                        class="w-20 h-1.5 bg-stone-700 rounded-lg appearance-none cursor-pointer accent-white">
+                </div>
+                <button onclick="closeAudioPlayer()" class="w-8 h-8 rounded-full hover:bg-stone-800 text-stone-400 hover:text-white flex items-center justify-center transition-colors" aria-label="Close player">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: LIGHTBOX PHOTO VIEWER             -->
+    <!-- ========================================== -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-stone-950/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8" onclick="closeLightbox(event)">
+        <button onclick="closeLightbox()" class="absolute top-5 right-5 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors" aria-label="Close">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <button onclick="navigateLightbox(-1); event.stopPropagation();" class="absolute left-3 sm:left-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors" aria-label="Previous photo">
+            <i data-lucide="chevron-left" class="w-6 h-6"></i>
+        </button>
+
+        <div class="max-w-5xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+            <img id="lightbox-img" src="" alt="" class="max-h-[75vh] w-auto rounded-2xl shadow-2xl object-contain">
+            <div class="mt-4 text-center text-white max-w-xl">
+                <span id="lightbox-category" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/15 text-stone-200 mb-1.5"></span>
+                <h3 id="lightbox-title" class="font-display text-lg sm:text-xl font-semibold"></h3>
+                <p id="lightbox-caption" class="text-sm text-stone-300 mt-1"></p>
+            </div>
+        </div>
+
+        <button onclick="navigateLightbox(1); event.stopPropagation();" class="absolute right-3 sm:right-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors" aria-label="Next photo">
+            <i data-lucide="chevron-right" class="w-6 h-6"></i>
+        </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: VIDEO PLAYER MODAL                -->
+    <!-- ========================================== -->
+    <div id="video-modal" class="fixed inset-0 z-50 hidden bg-stone-950/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8" onclick="closeVideoModal(event)">
+        <div class="max-w-4xl w-full bg-stone-900 rounded-3xl overflow-hidden shadow-2xl border border-stone-800" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-stone-800">
+                <h3 id="video-modal-title" class="font-display font-semibold text-white text-base sm:text-lg truncate"></h3>
+                <button onclick="closeVideoModal()" class="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-300 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="bg-black aspect-video w-full">
+                <video id="modal-video-player" controls playsinline class="w-full h-full object-contain"></video>
+            </div>
+            <div class="px-5 py-4 text-sm text-stone-400" id="video-modal-desc"></div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: + ADD PHOTO MODAL                 -->
+    <!-- ========================================== -->
+    <div id="add-photo-modal" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeAddPhotoModal(event)">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-stone-200 fade-in" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-stone-900">Add New Photo</h2>
+                    <p class="text-xs text-stone-500 mt-0.5">Upload from device or paste an image URL</p>
+                </div>
+                <button onclick="closeAddPhotoModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="add-photo-form" onsubmit="handleAddPhoto(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Photo Title *</label>
+                    <input type="text" id="photo-title-input" required placeholder="e.g., Sunset Over the Bay"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-stone-900 outline-none text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Category</label>
+                        <select id="photo-category-input" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-stone-900 outline-none text-sm bg-white">
+                            <option value="Nature">Nature</option>
+                            <option value="Architecture">Architecture</option>
+                            <option value="Travel">Travel</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Location</label>
+                        <input type="text" id="photo-location-input" placeholder="e.g., Amsterdam"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-stone-900 outline-none text-sm">
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Choose Local Image</label>
+                        <input type="file" id="photo-file-input" accept="image/*"
+                            class="w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-stone-900 file:text-white hover:file:bg-stone-800 cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Or Image URL</label>
+                        <input type="url" id="photo-url-input" placeholder="https://example.com/photo.jpg"
+                            class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-white focus:border-stone-900 outline-none text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Caption</label>
+                    <input type="text" id="photo-caption-input" placeholder="Short description of the moment..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-stone-900 outline-none text-sm">
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeAddPhotoModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-stone-900 hover:bg-stone-800 text-white shadow-sm">Add Photo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: + ADD VIDEO MODAL                 -->
+    <!-- ========================================== -->
+    <div id="add-video-modal" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeAddVideoModal(event)">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-stone-200 fade-in" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-stone-900">Add New Video</h2>
+                    <p class="text-xs text-stone-500 mt-0.5">Upload an MP4/WebM file or paste a direct video URL</p>
+                </div>
+                <button onclick="closeAddVideoModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="add-video-form" onsubmit="handleAddVideo(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Video Title *</label>
+                    <input type="text" id="video-title-input" required placeholder="e.g., Morning Coffee Reel"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-stone-900 outline-none text-sm">
+                </div>
+                <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Choose Local Video File</label>
+                        <input type="file" id="video-file-input" accept="video/*"
+                            class="w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-stone-900 file:text-white hover:file:bg-stone-800 cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Or Direct Video URL (.mp4)</label>
+                        <input type="url" id="video-url-input" placeholder="https://example.com/video.mp4"
+                            class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-white focus:border-stone-900 outline-none text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Description</label>
+                    <textarea id="video-desc-input" rows="2" placeholder="Behind the scenes or camera notes..."
+                        class="w-full px-3.5 py-2 rounded-xl border border-stone-200 focus:border-stone-900 outline-none text-sm resize-none"></textarea>
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeAddVideoModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-stone-900 hover:bg-stone-800 text-white shadow-sm">Add Video</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 5: + ADD MUSIC / + ADD TO MUSIC 2    -->
+    <!-- ========================================== -->
+    <div id="add-music-modal" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeAddMusicModal(event)">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-stone-200 fade-in" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 id="add-music-modal-heading" class="font-display text-xl font-bold text-stone-900">Add New Music</h2>
+                    <p id="add-music-modal-subheading" class="text-xs text-stone-500 mt-0.5">Upload an audio file or paste a direct audio stream URL</p>
+                </div>
+                <button onclick="closeAddMusicModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="add-music-form" onsubmit="handleAddMusic(event)" class="space-y-4">
+                <input type="hidden" id="music-target-list" value="music">
+
+                <!-- Title & Artist -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Track Title *</label>
+                        <input type="text" id="music-title-input" required placeholder="e.g., Midnight Tape Loop"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-stone-900 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Artist / Composer</label>
+                        <input type="text" id="music-artist-input" placeholder="e.g., Studio Lens" value="Studio Lens"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-stone-900 outline-none text-sm">
+                    </div>
+                </div>
+
+                <!-- Genre / Status & Duration -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="music-tag-label" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Genre / Mood</label>
+                        <select id="music-genre-input" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-stone-900 outline-none text-sm bg-white">
+                            <option value="Ambient">Ambient</option>
+                            <option value="Electronic">Electronic</option>
+                            <option value="Acoustic">Acoustic</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Duration</label>
+                        <input type="text" id="music-duration-input" placeholder="e.g., 02:15" value="01:30"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-stone-900 outline-none text-sm">
+                    </div>
+                </div>
+
+                <!-- Source Selection: Local File or URL -->
+                <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Option 1: Choose Local Audio File (.mp3, .wav, .ogg)</label>
+                        <input type="file" id="music-file-input" accept="audio/*"
+                            class="w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-stone-900 file:text-white hover:file:bg-stone-800 cursor-pointer">
+                    </div>
+                    <div class="relative flex py-1 items-center">
+                        <div class="flex-grow border-t border-stone-200"></div>
+                        <span class="flex-shrink mx-2 text-[11px] uppercase text-stone-400 font-medium">or</span>
+                        <div class="flex-grow border-t border-stone-200"></div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Option 2: Direct Audio URL (or leave blank for Synth Demo)</label>
+                        <input type="url" id="music-url-input" placeholder="https://example.com/track.mp3"
+                            class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-white focus:border-stone-900 outline-none text-sm">
+                    </div>
+                </div>
+
+                <!-- Notes / Description -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Notes / Mix Comments</label>
+                    <textarea id="music-notes-input" rows="2" placeholder="Tempo, key signature, or mix notes..."
+                        class="w-full px-4 py-2 rounded-xl border border-stone-200 focus:border-stone-900 outline-none text-sm resize-none"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeAddMusicModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition-colors">Cancel</button>
+                    <button type="submit" id="add-music-submit-btn" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-stone-900 hover:bg-stone-800 text-white shadow-sm transition-all">Save Track</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC & PORTFOLIO DATA          -->
+    <!-- ========================================== -->
+    <script>
+        // =========================================================================
+        // 1. CUSTOMIZABLE PLACEHOLDER DATA
+        // Swap out these URLs, titles, and captions with your own portfolio items!
+        // =========================================================================
+        let photosData = [
+            {
+                id: 1,
+                title: "Misty Pine Ridge",
+                category: "Nature",
+                location: "Dolomites, Italy",
+                url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=85",
+                caption: "First light breaking through low alpine fog just after sunrise."
+            },
+            {
+                id: 2,
+                title: "Brutalist Concrete Lines",
+                category: "Architecture",
+                location: "Copenhagen, Denmark",
+                url: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=85",
+                caption: "Minimalist geometric shadows cast across warm concrete interiors."
+            },
+            {
+                id: 3,
+                title: "Kyoto Lantern Alley",
+                category: "Travel",
+                location: "Higashiyama, Kyoto",
+                url: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=85",
+                caption: "Quiet evening walk through historic wooden storefronts at dusk."
+            },
+            {
+                id: 4,
+                title: "Nordic Fjord Reflections",
+                category: "Nature",
+                location: "Lofoten, Norway",
+                url: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=85",
+                caption: "Still glacial waters mirroring jagged granite peaks under crisp skies."
+            },
+            {
+                id: 5,
+                title: "Glass Atrium Symmetry",
+                category: "Architecture",
+                location: "Zurich, Switzerland",
+                url: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=85",
+                caption: "Looking upward through interlocking steel and glass facades."
+            },
+            {
+                id: 6,
+                title: "Amalfi Cliffside Terraces",
+                category: "Travel",
+                location: "Positano, Italy",
+                url: "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1200&q=85",
+                caption: "Pastel villas cascading down toward the Tyrrhenian Sea."
+            },
+            {
+                id: 7,
+                title: "Autumn Canopy Trail",
+                category: "Nature",
+                location: "Vermont, USA",
+                url: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=85",
+                caption: "Filtered afternoon sunlight piercing through golden woodland foliage."
+            },
+            {
+                id: 8,
+                title: "Desert Pavilion",
+                category: "Architecture",
+                location: "Joshua Tree, CA",
+                url: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1200&q=85",
+                caption: "Modernist timber and glass structure blending into arid surroundings."
+            },
+            {
+                id: 9,
+                title: "Lisbon Tram Corner",
+                category: "Travel",
+                location: "Alfama, Lisbon",
+                url: "https://images.unsplash.com/photo-1513735492246-483525079686?auto=format&fit=crop&w=1200&q=85",
+                caption: "Classic yellow tram climbing cobblestone hills in warm afternoon sun."
+            }
+        ];
+
+        let videosData = [
+            {
+                id: 101,
+                title: "Alpine Horizon — Short Film",
+                duration: "00:15",
+                thumbnail: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80",
+                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                description: "Sweeping aerial perspectives over high-altitude ridges and drifting cloud banks."
+            },
+            {
+                id: 102,
+                title: "Coastal Escape & Open Roads",
+                duration: "00:15",
+                thumbnail: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+                description: "A visual diary capturing golden hour drives along rugged ocean cliffs."
+            },
+            {
+                id: 103,
+                title: "Urban Rhythm & Nightfall",
+                duration: "01:00",
+                thumbnail: "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1200&q=80",
+                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+                description: "Fast-paced city motion, neon reflections, and architectural geometry after dark."
+            },
+            {
+                id: 104,
+                title: "Wilderness Solitude",
+                duration: "00:15",
+                thumbnail: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80",
+                videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
+                description: "Quiet moments immersed in ancient forests and rushing mountain streams."
+            }
+        ];
+
+        // Music Catalog Data (Supports both Web Audio API ambient synth presets & direct audio URLs/files)
+        let musicData = [
+            {
+                id: 201,
+                title: "Northern Lights Drift",
+                artist: "Studio Lens",
+                genre: "Ambient",
+                duration: "01:20",
+                durationSec: 80,
+                cover: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=400&q=80",
+                synthPreset: "ambient",
+                audioUrl: "",
+                notes: "Warm analog pad textures recorded in D Major."
+            },
+            {
+                id: 202,
+                title: "Kyoto Rain on Glass",
+                artist: "Studio Lens",
+                genre: "Acoustic",
+                duration: "01:05",
+                durationSec: 65,
+                cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80",
+                synthPreset: "piano",
+                audioUrl: "",
+                notes: "Delicate felt-piano arpeggios inspired by evening rain."
+            },
+            {
+                id: 203,
+                title: "Subway Pulse 04",
+                artist: "Studio Lens",
+                genre: "Electronic",
+                duration: "01:15",
+                durationSec: 75,
+                cover: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=400&q=80",
+                synthPreset: "pulse",
+                audioUrl: "",
+                notes: "Hypnotic minimalist synth bassline and rhythmic chimes."
+            },
+            {
+                id: 204,
+                title: "Alpine Morning Mist",
+                artist: "Studio Lens",
+                genre: "Ambient",
+                duration: "01:10",
+                durationSec: 70,
+                cover: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80",
+                synthPreset: "dawn",
+                audioUrl: "",
+                notes: "Ethereal harmonic swells and gentle high-altitude shimmer."
+            }
+        ];
+
+        // Music 2 Library Data (Distinct collection with Electronic, Synthwave, Lo-Fi, and Chill tracks)
+        let music2Data = [
+            {
+                id: 301,
+                title: "Neon Boulevard 1984",
+                artist: "Studio Lens",
+                genre: "Synthwave",
+                duration: "01:10",
+                durationSec: 70,
+                cover: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=400&q=80",
+                synthPreset: "synthwave",
+                audioUrl: "",
+                notes: "Retro analog arpeggios and warm sunset basslines."
+            },
+            {
+                id: 302,
+                title: "Rainy Window Study",
+                artist: "Studio Lens",
+                genre: "Lo-Fi",
+                duration: "01:00",
+                durationSec: 60,
+                cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80",
+                synthPreset: "lofi",
+                audioUrl: "",
+                notes: "Dusty electric piano chords for late-night focus."
+            },
+            {
+                id: 303,
+                title: "Velvet Horizon",
+                artist: "Studio Lens",
+                genre: "Chill",
+                duration: "01:15",
+                durationSec: 75,
+                cover: "https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=400&q=80",
+                synthPreset: "chill",
+                audioUrl: "",
+                notes: "Breezy downtempo harmonic pads and soft chimes."
+            },
+            {
+                id: 304,
+                title: "Circuit Dreaming",
+                artist: "Studio Lens",
+                genre: "Electronic",
+                duration: "01:05",
+                durationSec: 65,
+                cover: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=400&q=80",
+                synthPreset: "pulse",
+                audioUrl: "",
+                notes: "Modular sequencer grooves with crisp bell overtones."
+            }
+        ];
+
+        // State Variables
+        let currentTab = 'photos';
+        let currentCategory = 'All';
+        let currentMusicGenre = 'All';
+        let currentMusic2Genre = 'All';
+        let currentFilteredPhotos = [...photosData];
+        let currentLightboxIndex = 0;
+
+        // Audio Playback Engine State (Supports both HTML5 Audio & Web Audio API Synth)
+        const htmlAudio = new Audio();
+        let audioCtx = null;
+        let synthInterval = null;
+        let synthProgressTimer = null;
+        let masterGainNode = null;
+
+        let activeTrack = null;
+        let activeTrackSource = 'music'; // 'music' or 'music2'
+        let isPlayingAudio = false;
+        let currentElapsedSec = 0;
+        let currentVolume = 0.8;
+
+        // =========================================================================
+        // 2. INITIALIZATION
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPhotos();
+            renderVideos();
+            renderMusic();
+            renderMusic2();
+            setupHtmlAudioListeners();
+            lucide.createIcons();
+
+            // Keyboard navigation support for Modals
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeLightbox();
+                    closeVideoModal();
+                    closeAddPhotoModal();
+                    closeAddVideoModal();
+                    closeAddMusicModal();
+                } else if (document.getElementById('lightbox-modal') && !document.getElementById('lightbox-modal').classList.contains('hidden')) {
+                    if (e.key === 'ArrowRight') navigateLightbox(1);
+                    if (e.key === 'ArrowLeft') navigateLightbox(-1);
+                }
+            });
+        });
+
+        // =========================================================================
+        // 3. NAVIGATION TAB SWITCHING (PHOTOS <-> VIDEOS <-> MUSIC <-> MUSIC 2)
+        // =========================================================================
+        function switchTab(tab) {
+            currentTab = tab;
+            const pages = {
+                'photos': document.getElementById('page-photos'),
+                'videos': document.getElementById('page-videos'),
+                'music': document.getElementById('page-music'),
+                'music2': document.getElementById('page-music2')
+            };
+            const navs = {
+                'photos': document.getElementById('nav-photos'),
+                'videos': document.getElementById('nav-videos'),
+                'music': document.getElementById('nav-music'),
+                'music2': document.getElementById('nav-music2')
+            };
+            const labels = {
+                'photos': 'Add Photo',
+                'videos': 'Add Video',
+                'music': 'Add Music',
+                'music2': 'Add to Music 2'
+            };
+
+            const activeClasses = "flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 bg-white text-stone-900 shadow-sm shrink-0";
+            const inactiveClasses = "flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 text-stone-600 hover:text-stone-900 shrink-0";
+
+            Object.keys(pages).forEach(key => {
+                if (key === tab) {
+                    pages[key].classList.remove('hidden');
+                    navs[key].className = activeClasses;
+                } else {
+                    pages[key].classList.add('hidden');
+                    navs[key].className = inactiveClasses;
+                }
+            });
+
+            document.getElementById('header-add-label').textContent = labels[tab] || 'Add Media';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openAddModal() {
+            if (currentTab === 'photos') {
+                openAddPhotoModal();
+            } else if (currentTab === 'videos') {
+                openAddVideoModal();
+            } else if (currentTab === 'music') {
+                openAddMusicModal('music');
+            } else {
+                openAddMusicModal('music2');
+            }
+        }
+
+        // =========================================================================
+        // 4. PHOTOS GALLERY RENDERING, FILTERING & LIGHTBOX
+        // =========================================================================
+        function filterPhotos(category) {
+            currentCategory = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.className = "filter-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-stone-900 text-white transition-all shadow-sm";
+                } else {
+                    btn.className = "filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:text-stone-900 transition-all";
+                }
+            });
+            renderPhotos();
+        }
+
+        function renderPhotos() {
+            const grid = document.getElementById('photo-grid');
+            currentFilteredPhotos = currentCategory === 'All'
+                ? [...photosData]
+                : photosData.filter(p => p.category === currentCategory);
+
+            if (currentFilteredPhotos.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-stone-400 text-sm">No photos in this category yet.</div>`;
+                return;
+            }
+
+            grid.innerHTML = currentFilteredPhotos.map((photo, idx) => `
+                <article onclick="openLightbox(${idx})" class="masonry-item group relative rounded-2xl overflow-hidden bg-stone-200 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer">
+                    <img src="${photo.url}" alt="${photo.title}" loading="lazy"
+                        onerror="this.src='https://placehold.co/800x600/e7e5e4/57534e?text=Photo'"
+                        class="w-full h-auto block object-cover group-hover:scale-[1.03] transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5 text-white">
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-stone-300">${photo.category} ${photo.location ? '&bull; ' + photo.location : ''}</span>
+                        <h3 class="font-display font-semibold text-lg leading-snug mt-0.5">${photo.title}</h3>
+                        <p class="text-xs text-stone-200 line-clamp-2 mt-1">${photo.caption || ''}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function openLightbox(index) {
+            currentLightboxIndex = index;
+            updateLightboxContent();
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+        }
+
+        function updateLightboxContent() {
+            const photo = currentFilteredPhotos[currentLightboxIndex];
+            if (!photo) return;
+            document.getElementById('lightbox-img').src = photo.url;
+            document.getElementById('lightbox-img').alt = photo.title;
+            document.getElementById('lightbox-category').textContent = `${photo.category}${photo.location ? ' • ' + photo.location : ''}`;
+            document.getElementById('lightbox-title').textContent = photo.title;
+            document.getElementById('lightbox-caption').textContent = photo.caption || '';
+        }
+
+        function navigateLightbox(step) {
+            if (currentFilteredPhotos.length === 0) return;
+            currentLightboxIndex = (currentLightboxIndex + step + currentFilteredPhotos.length) % currentFilteredPhotos.length;
+            updateLightboxContent();
+        }
+
+        function closeLightbox(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('lightbox-modal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 5. VIDEOS SHOWCASE RENDERING & MODAL PLAYER
+        // =========================================================================
+        function renderVideos() {
+            const grid = document.getElementById('video-grid');
+            grid.innerHTML = videosData.map(video => `
+                <article onclick="openVideoModal(${video.id})" class="group bg-white rounded-3xl overflow-hidden border border-stone-200/90 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col">
+                    <div class="relative aspect-video bg-stone-900 overflow-hidden">
+                        <img src="${video.thumbnail}" alt="${video.title}"
+                            onerror="this.src='https://placehold.co/800x450/292524/fafaf9?text=Video'"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-95">
+                        <div class="absolute inset-0 bg-black/25 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                            <div class="w-13 h-13 p-3.5 rounded-full bg-white/95 text-stone-900 shadow-lg group-hover:scale-110 transition-transform flex items-center justify-center">
+                                <i data-lucide="play" class="w-5 h-5 fill-stone-900 ml-0.5"></i>
+                            </div>
+                        </div>
+                        <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 backdrop-blur-sm text-white text-xs font-mono">
+                            ${video.duration}
+                        </span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-display font-semibold text-base sm:text-lg text-stone-900 group-hover:text-stone-700 transition-colors">
+                                ${video.title}
+                            </h3>
+                            <p class="text-xs sm:text-sm text-stone-500 mt-1.5 line-clamp-2">${video.description || ''}</p>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function openVideoModal(id) {
+            const video = videosData.find(v => v.id === id);
+            if (!video) return;
+            stopAllAudioEngines();
+            isPlayingAudio = false;
+            updatePlayPauseIcon();
+
+            const player = document.getElementById('modal-video-player');
+            document.getElementById('video-modal-title').textContent = video.title;
+            document.getElementById('video-modal-desc').textContent = video.description || '';
+            player.src = video.videoUrl;
+            document.getElementById('video-modal').classList.remove('hidden');
+            player.play().catch(() => {});
+        }
+
+        function closeVideoModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const player = document.getElementById('modal-video-player');
+            player.pause();
+            player.removeAttribute('src');
+            player.load();
+            document.getElementById('video-modal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 6. + ADD PHOTO & + ADD VIDEO HANDLERS
+        // =========================================================================
+        function openAddPhotoModal() {
+            document.getElementById('add-photo-form').reset();
+            document.getElementById('add-photo-modal').classList.remove('hidden');
+        }
+
+        function closeAddPhotoModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('add-photo-modal').classList.add('hidden');
+        }
+
+        function handleAddPhoto(e) {
+            e.preventDefault();
+            const title = document.getElementById('photo-title-input').value.trim();
+            const category = document.getElementById('photo-category-input').value;
+            const location = document.getElementById('photo-location-input').value.trim();
+            const caption = document.getElementById('photo-caption-input').value.trim();
+            const fileInput = document.getElementById('photo-file-input');
+            let url = document.getElementById('photo-url-input').value.trim();
+
+            if (fileInput.files && fileInput.files[0]) {
+                url = URL.createObjectURL(fileInput.files[0]);
+            }
+            if (!url) {
+                url = 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=85';
+            }
+
+            photosData.unshift({ id: Date.now(), title, category, location, url, caption });
+            closeAddPhotoModal();
+            filterPhotos('All');
+            showToast(`"${title}" added to Photos`);
+        }
+
+        function openAddVideoModal() {
+            document.getElementById('add-video-form').reset();
+            document.getElementById('add-video-modal').classList.remove('hidden');
+        }
+
+        function closeAddVideoModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('add-video-modal').classList.add('hidden');
+        }
+
+        function handleAddVideo(e) {
+            e.preventDefault();
+            const title = document.getElementById('video-title-input').value.trim();
+            const description = document.getElementById('video-desc-input').value.trim();
+            const fileInput = document.getElementById('video-file-input');
+            let videoUrl = document.getElementById('video-url-input').value.trim();
+
+            if (fileInput.files && fileInput.files[0]) {
+                videoUrl = URL.createObjectURL(fileInput.files[0]);
+            }
+            if (!videoUrl) {
+                videoUrl = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4';
+            }
+
+            videosData.unshift({
+                id: Date.now(),
+                title,
+                duration: '00:30',
+                thumbnail: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
+                videoUrl,
+                description
+            });
+            closeAddVideoModal();
+            renderVideos();
+            showToast(`"${title}" added to Videos`);
+        }
+
+        // =========================================================================
+        // 8. MUSIC & MUSIC 2 RENDERING + AUDIO DOWNLOAD ENGINE
+        // =========================================================================
+        function filterMusic(genre) {
+            currentMusicGenre = genre;
+            document.querySelectorAll('.music-filter-btn').forEach(btn => {
+                if (btn.dataset.musicFilter === genre) {
+                    btn.className = "music-filter-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-stone-900 text-white transition-all shadow-sm";
+                } else {
+                    btn.className = "music-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:text-stone-900 transition-all";
+                }
+            });
+            renderMusic();
+        }
+
+        function filterMusic2(genre) {
+            currentMusic2Genre = genre;
+            document.querySelectorAll('.music2-filter-btn').forEach(btn => {
+                if (btn.dataset.music2Filter === genre) {
+                    btn.className = "music2-filter-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-stone-900 text-white transition-all shadow-sm";
+                } else {
+                    btn.className = "music2-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:text-stone-900 transition-all";
+                }
+            });
+            renderMusic2();
+        }
+
+        function renderTrackRows(tracks, source) {
+            return tracks.map(track => {
+                const isCurrent = activeTrack && activeTrack.id === track.id;
+                const isTrackPlaying = isCurrent && isPlayingAudio;
+                return `
+                <div onclick="playTrackById(${track.id}, '${source}')" 
+                     class="grid grid-cols-12 items-center gap-3 sm:gap-4 px-5 sm:px-6 py-4 hover:bg-stone-50 transition-colors cursor-pointer group ${isCurrent ? 'bg-stone-100/80' : ''}">
+                    
+                    <!-- Cover & Title -->
+                    <div class="col-span-7 sm:col-span-5 flex items-center gap-3.5 min-w-0">
+                        <div class="relative w-12 h-12 rounded-xl overflow-hidden bg-stone-200 shrink-0 shadow-sm">
+                            <img src="${track.cover}" alt="${track.title}" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-black/35 flex items-center justify-center ${isCurrent ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} transition-opacity">
+                                <i data-lucide="${isTrackPlaying ? 'pause' : 'play'}" class="w-5 h-5 text-white fill-white"></i>
+                            </div>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="font-display font-semibold text-sm sm:text-base truncate ${isCurrent ? 'text-emerald-700' : 'text-stone-900'}">
+                                ${track.title}
+                            </h3>
+                            <p class="text-xs text-stone-500 truncate">${track.artist} ${track.notes ? '• ' + track.notes : ''}</p>
+                        </div>
+                    </div>
+
+                    <!-- Genre Badge -->
+                    <div class="hidden sm:block col-span-3">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-stone-100 text-stone-700 border border-stone-200/80">
+                            ${track.genre}
+                        </span>
+                    </div>
+
+                    <!-- Duration -->
+                    <div class="col-span-2 text-right font-mono text-xs text-stone-500">
+                        ${track.duration}
+                    </div>
+
+                    <!-- Download & Play Buttons -->
+                    <div class="col-span-3 sm:col-span-2 flex items-center justify-end gap-2">
+                        <button onclick="event.stopPropagation(); downloadTrackById(${track.id}, '${source}')"
+                                class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-stone-100 hover:bg-emerald-600 text-stone-700 hover:text-white border border-stone-200 hover:border-emerald-600 text-xs font-medium transition-colors"
+                                title="Download ${track.title}"
+                                aria-label="Download ${track.title}">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span class="hidden md:inline">Download</span>
+                        </button>
+                        <button class="w-9 h-9 rounded-full shrink-0 ${isTrackPlaying ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700 group-hover:bg-stone-900 group-hover:text-white'} flex items-center justify-center transition-colors"
+                                title="${isTrackPlaying ? 'Pause' : 'Play'}"
+                                aria-label="${isTrackPlaying ? 'Pause' : 'Play'} ${track.title}">
+                            <i data-lucide="${isTrackPlaying ? 'pause' : 'play'}" class="w-4 h-4 ${isTrackPlaying ? '' : 'ml-0.5'}"></i>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderMusic() {
+            const listEl = document.getElementById('music-list');
+            const filtered = currentMusicGenre === 'All'
+                ? musicData
+                : musicData.filter(t => t.genre === currentMusicGenre);
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="p-12 text-center text-stone-400 text-sm">No tracks in this genre yet.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = renderTrackRows(filtered, 'music');
+            lucide.createIcons();
+        }
+
+        function renderMusic2() {
+            const listEl = document.getElementById('music2-list');
+            const filtered = currentMusic2Genre === 'All'
+                ? music2Data
+                : music2Data.filter(t => t.genre === currentMusic2Genre);
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="p-12 text-center text-stone-400 text-sm">No tracks in this genre yet.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = renderTrackRows(filtered, 'music2');
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // DOWNLOAD ENGINE (SUPPORTS UPLOADED/URL AUDIO & PROCEDURAL WAV EXPORT)
+        // =========================================================================
+        const SYNTH_CHORD_MAP = {
+            ambient:   [293.66, 369.99, 440.00, 554.37, 659.25], // Dmaj9
+            piano:     [261.63, 329.63, 392.00, 493.88, 587.33], // Cmaj9
+            pulse:     [146.83, 220.00, 261.63, 329.63, 392.00], // Dm9
+            dawn:      [220.00, 277.18, 329.63, 415.30, 493.88], // Amaj9
+            synthwave: [110.00, 164.81, 220.00, 261.63, 329.63, 392.00], // Am7 retro arpeggio
+            lofi:      [174.61, 220.00, 261.63, 329.63, 392.00], // Fmaj9 warm
+            chill:     [196.00, 246.94, 293.66, 369.99, 440.00]  // Gmaj9 breezy
+        };
+
+        function sanitizeFilename(name) {
+            return (name || 'track')
+                .replace(/[^a-z0-9_\-\s]/gi, '')
+                .trim()
+                .replace(/\s+/g, '_') || 'track';
+        }
+
+        function triggerBrowserDownload(blobOrUrl, filename) {
+            const link = document.createElement('a');
+            link.href = blobOrUrl;
+            link.download = filename;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function downloadActiveTrack() {
+            if (!activeTrack) return;
+            downloadTrackById(activeTrack.id, activeTrackSource);
+        }
+
+        async function downloadTrackById(id, source) {
+            const list = source === 'music2' ? music2Data : musicData;
+            const track = list.find(t => t.id === id);
+            if (!track) return;
+
+            const safeName = sanitizeFilename(track.title);
+
+            // Case 1: Uploaded blob URL or direct remote audio URL
+            if (track.audioUrl) {
+                showToast(`Downloading "${track.title}"...`);
+                try {
+                    if (track.audioUrl.startsWith('blob:')) {
+                        const ext = track.fileExt || 'mp3';
+                        triggerBrowserDownload(track.audioUrl, `${safeName}.${ext}`);
+                        return;
+                    }
+                    // Attempt fetch -> Blob so cross-origin URLs download cleanly with track title
+                    const response = await fetch(track.audioUrl);
+                    if (!response.ok) throw new Error('Network fetch failed');
+                    const blob = await response.blob();
+                    const ext = blob.type.includes('wav') ? 'wav' : (blob.type.includes('ogg') ? 'ogg' : 'mp3');
+                    const blobUrl = URL.createObjectURL(blob);
+                    triggerBrowserDownload(blobUrl, `${safeName}.${ext}`);
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+                } catch (err) {
+                    // Fallback direct link download if CORS blocks fetch
+                    triggerBrowserDownload(track.audioUrl, `${safeName}.mp3`);
+                }
+                return;
+            }
+
+            // Case 2: Procedural Synth Track -> Render a real playable 16-bit Stereo WAV file
+            showToast(`Preparing WAV download for "${track.title}"...`);
+            try {
+                const wavBlob = await renderSynthTrackToWav(track);
+                const wavUrl = URL.createObjectURL(wavBlob);
+                triggerBrowserDownload(wavUrl, `${safeName}.wav`);
+                showToast(`Downloaded "${safeName}.wav"`);
+                setTimeout(() => URL.revokeObjectURL(wavUrl), 10000);
+            } catch (err) {
+                showToast('Could not generate WAV file in this browser.');
+            }
+        }
+
+        async function renderSynthTrackToWav(track) {
+            const sampleRate = 44100;
+            // Render a rich 16-second stereo loop (or full track duration up to 20s for fast download)
+            const renderDurationSec = Math.min(18, Math.max(12, Math.floor((track.durationSec || 60) / 4)));
+            const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+            const offlineCtx = new OfflineCtx(2, sampleRate * renderDurationSec, sampleRate);
+
+            const masterGain = offlineCtx.createGain();
+            masterGain.gain.setValueAtTime(0.32, 0);
+            // Smooth fade-out on the last 1.5 seconds
+            masterGain.gain.setValueAtTime(0.32, renderDurationSec - 1.5);
+            masterGain.gain.linearRampToValueAtTime(0.0001, renderDurationSec);
+            masterGain.connect(offlineCtx.destination);
+
+            const preset = track.synthPreset || 'ambient';
+            const notes = SYNTH_CHORD_MAP[preset] || SYNTH_CHORD_MAP.ambient;
+            const stepSec = (preset === 'pulse' || preset === 'synthwave') ? 0.55 : (preset === 'lofi' ? 0.85 : 1.1);
+
+            let t = 0.05;
+            let step = 0;
+            while (t < renderDurationSec - 0.5) {
+                const osc = offlineCtx.createOscillator();
+                const noteGain = offlineCtx.createGain();
+
+                osc.type = (preset === 'pulse' || preset === 'synthwave') ? 'triangle' : 'sine';
+                const freq = notes[step % notes.length];
+                osc.frequency.setValueAtTime(freq, t);
+
+                noteGain.gain.setValueAtTime(0.0001, t);
+                noteGain.gain.exponentialRampToValueAtTime(0.45, t + 0.25);
+                noteGain.gain.exponentialRampToValueAtTime(0.0001, Math.min(renderDurationSec, t + 2.1));
+
+                osc.connect(noteGain);
+                noteGain.connect(masterGain);
+
+                osc.start(t);
+                osc.stop(Math.min(renderDurationSec, t + 2.2));
+
+                t += stepSec;
+                step++;
+            }
+
+            const renderedBuffer = await offlineCtx.startRendering();
+            return audioBufferToWavBlob(renderedBuffer);
+        }
+
+        function audioBufferToWavBlob(buffer) {
+            const numChannels = buffer.numberOfChannels;
+            const sampleRate = buffer.sampleRate;
+            const format = 1; // PCM
+            const bitDepth = 16;
+
+            const samples = buffer.length;
+            const blockAlign = numChannels * (bitDepth / 8);
+            const byteRate = sampleRate * blockAlign;
+            const dataSize = samples * blockAlign;
+            const arrayBuffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(arrayBuffer);
+
+            const writeString = (offset, str) => {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+            };
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, format, true);
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, bitDepth, true);
+            writeString(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            const channels = [];
+            for (let c = 0; c < numChannels; c++) {
+                channels.push(buffer.getChannelData(c));
+            }
+
+            let offset = 44;
+            for (let i = 0; i < samples; i++) {
+                for (let c = 0; c < numChannels; c++) {
+                    const sample = Math.max(-1, Math.min(1, channels[c][i]));
+                    view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+                    offset += 2;
+                }
+            }
+
+            return new Blob([arrayBuffer], { type: 'audio/wav' });
+        }
+
+        // =========================================================================
+        // 9. HYBRID AUDIO ENGINE (HTML5 AUDIO + WEB AUDIO API SYNTH FALLBACK)
+        // =========================================================================
+        function setupHtmlAudioListeners() {
+            htmlAudio.volume = currentVolume;
+
+            htmlAudio.addEventListener('timeupdate', () => {
+                if (!activeTrack || !activeTrack.audioUrl) return;
+                currentElapsedSec = htmlAudio.currentTime;
+                const total = isFinite(htmlAudio.duration) && htmlAudio.duration > 0 ? htmlAudio.duration : (activeTrack.durationSec || 60);
+                updatePlayerProgressUI(currentElapsedSec, total);
+            });
+
+            htmlAudio.addEventListener('ended', () => {
+                playNextTrack();
+            });
+        }
+
+        function stopAllAudioEngines() {
+            htmlAudio.pause();
+            if (synthInterval) {
+                clearInterval(synthInterval);
+                synthInterval = null;
+            }
+            if (synthProgressTimer) {
+                clearInterval(synthProgressTimer);
+                synthProgressTimer = null;
+            }
+        }
+
+        function playTrackById(id, source) {
+            const list = source === 'music2' ? music2Data : musicData;
+            const track = list.find(t => t.id === id);
+            if (!track) return;
+
+            // Toggle pause/resume if clicking the currently loaded track
+            if (activeTrack && activeTrack.id === track.id) {
+                togglePlayPause();
+                return;
+            }
+
+            stopAllAudioEngines();
+            activeTrack = track;
+            activeTrackSource = source;
+            currentElapsedSec = 0;
+            isPlayingAudio = true;
+
+            // Update Docked Player UI
+            const bar = document.getElementById('audio-player-bar');
+            bar.classList.remove('hidden');
+            document.getElementById('main-footer').classList.add('pb-24');
+
+            document.getElementById('player-cover').src = track.cover;
+            document.getElementById('player-title').textContent = track.title;
+            document.getElementById('player-artist').textContent = track.artist;
+            document.getElementById('player-total-time').textContent = track.duration;
+            document.getElementById('player-current-time').textContent = '0:00';
+            document.getElementById('player-seek-bar').value = 0;
+
+            const pill = document.getElementById('player-source-pill');
+            if (source === 'music2') {
+                pill.classList.remove('hidden');
+            } else {
+                pill.classList.add('hidden');
+            }
+
+            startTrackPlayback(track);
+            updatePlayPauseIcon();
+            renderMusic();
+            renderMusic2();
+        }
+
+        function startTrackPlayback(track) {
+            if (track.audioUrl) {
+                // Play real audio file or direct URL
+                htmlAudio.src = track.audioUrl;
+                htmlAudio.currentTime = currentElapsedSec;
+                htmlAudio.play().catch(() => {
+                    showToast('Click play on the bottom bar to start audio.');
+                });
+            } else {
+                // Play pleasant Web Audio API ambient/melodic synth generator
+                startSynthGenerator(track.synthPreset || 'ambient');
+                const total = track.durationSec || 60;
+                synthProgressTimer = setInterval(() => {
+                    if (!isPlayingAudio) return;
+                    currentElapsedSec += 0.25;
+                    if (currentElapsedSec >= total) {
+                        playNextTrack();
+                        return;
+                    }
+                    updatePlayerProgressUI(currentElapsedSec, total);
+                }, 250);
+            }
+        }
+
+        function startSynthGenerator(preset) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!audioCtx) {
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            masterGainNode = audioCtx.createGain();
+            masterGainNode.gain.value = currentVolume * 0.22;
+            masterGainNode.connect(audioCtx.destination);
+
+            const notes = SYNTH_CHORD_MAP[preset] || SYNTH_CHORD_MAP.ambient;
+            let step = 0;
+
+            const triggerNote = () => {
+                if (!isPlayingAudio || !audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const noteGain = audioCtx.createGain();
+
+                osc.type = (preset === 'pulse' || preset === 'synthwave') ? 'triangle' : 'sine';
+                const freq = notes[step % notes.length];
+                osc.frequency.setValueAtTime(freq, now);
+
+                noteGain.gain.setValueAtTime(0.001, now);
+                noteGain.gain.exponentialRampToValueAtTime(0.45, now + 0.35);
+                noteGain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+
+                osc.connect(noteGain);
+                noteGain.connect(masterGainNode);
+
+                osc.start(now);
+                osc.stop(now + 2.3);
+                step++;
+            };
+
+            triggerNote();
+            const intervalMs = (preset === 'pulse' || preset === 'synthwave') ? 650 : (preset === 'lofi' ? 950 : 1200);
+            synthInterval = setInterval(triggerNote, intervalMs);
+        }
+
+        function togglePlayPause() {
+            if (!activeTrack) return;
+            if (isPlayingAudio) {
+                isPlayingAudio = false;
+                stopAllAudioEngines();
+            } else {
+                isPlayingAudio = true;
+                startTrackPlayback(activeTrack);
+            }
+            updatePlayPauseIcon();
+            renderMusic();
+            renderMusic2();
+        }
+
+        function playNextTrack() {
+            if (!activeTrack) return;
+            const list = activeTrackSource === 'music2' ? music2Data : musicData;
+            if (list.length === 0) return;
+            const idx = list.findIndex(t => t.id === activeTrack.id);
+            const nextTrack = list[(idx + 1) % list.length];
+            playTrackById(nextTrack.id, activeTrackSource);
+        }
+
+        function playPrevTrack() {
+            if (!activeTrack) return;
+            const list = activeTrackSource === 'music2' ? music2Data : musicData;
+            if (list.length === 0) return;
+            const idx = list.findIndex(t => t.id === activeTrack.id);
+            const prevTrack = list[(idx - 1 + list.length) % list.length];
+            playTrackById(prevTrack.id, activeTrackSource);
+        }
+
+        function seekAudio(percentVal) {
+            if (!activeTrack) return;
+            const total = (activeTrack.audioUrl && isFinite(htmlAudio.duration) && htmlAudio.duration > 0)
+                ? htmlAudio.duration
+                : (activeTrack.durationSec || 60);
+            currentElapsedSec = (parseFloat(percentVal) / 100) * total;
+
+            if (activeTrack.audioUrl) {
+                htmlAudio.currentTime = currentElapsedSec;
+            }
+            updatePlayerProgressUI(currentElapsedSec, total);
+        }
+
+        function setAudioVolume(val) {
+            currentVolume = parseFloat(val);
+            htmlAudio.volume = currentVolume;
+            if (masterGainNode && audioCtx) {
+                masterGainNode.gain.setValueAtTime(currentVolume * 0.22, audioCtx.currentTime);
+            }
+        }
+
+        function closeAudioPlayer() {
+            stopAllAudioEngines();
+            activeTrack = null;
+            isPlayingAudio = false;
+            document.getElementById('audio-player-bar').classList.add('hidden');
+            document.getElementById('main-footer').classList.remove('pb-24');
+            renderMusic();
+            renderMusic2();
+        }
+
+        function updatePlayerProgressUI(elapsed, total) {
+            const pct = total > 0 ? Math.min(100, (elapsed / total) * 100) : 0;
+            document.getElementById('player-seek-bar').value = pct;
+            document.getElementById('player-current-time').textContent = formatSeconds(elapsed);
+            document.getElementById('player-total-time').textContent = formatSeconds(total);
+        }
+
+        function formatSeconds(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            const mins = Math.floor(s / 60);
+            const rem = s % 60;
+            return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+        }
+
+        function updatePlayPauseIcon() {
+            const btn = document.getElementById('player-play-pause-btn');
+            const eqBadge = document.getElementById('player-eq-badge');
+            if (isPlayingAudio) {
+                btn.innerHTML = `<i data-lucide="pause" class="w-4 h-4 fill-stone-950"></i>`;
+                eqBadge.classList.remove('hidden');
+            } else {
+                btn.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-stone-950 ml-0.5"></i>`;
+                eqBadge.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 10. + ADD MUSIC / + ADD TO MUSIC 2 MODAL HANDLERS
+        // =========================================================================
+        function openAddMusicModal(target = 'music') {
+            document.getElementById('add-music-form').reset();
+            document.getElementById('music-target-list').value = target;
+
+            const heading = document.getElementById('add-music-modal-heading');
+            const subheading = document.getElementById('add-music-modal-subheading');
+            const submitBtn = document.getElementById('add-music-submit-btn');
+            const genreSelect = document.getElementById('music-genre-input');
+
+            if (target === 'music2') {
+                heading.textContent = 'Add to Music 2';
+                subheading.textContent = 'Upload an audio file or paste a direct audio stream URL';
+                submitBtn.textContent = 'Add to Music 2';
+                genreSelect.innerHTML = `
+                    <option value="Electronic">Electronic</option>
+                    <option value="Synthwave">Synthwave</option>
+                    <option value="Lo-Fi">Lo-Fi</option>
+                    <option value="Chill">Chill</option>
+                `;
+            } else {
+                heading.textContent = 'Add New Music';
+                subheading.textContent = 'Upload an audio file or paste a direct audio stream URL';
+                submitBtn.textContent = 'Add to Music';
+                genreSelect.innerHTML = `
+                    <option value="Ambient">Ambient</option>
+                    <option value="Electronic">Electronic</option>
+                    <option value="Acoustic">Acoustic</option>
+                `;
+            }
+
+            document.getElementById('add-music-modal').classList.remove('hidden');
+        }
+
+        function closeAddMusicModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('add-music-modal').classList.add('hidden');
+        }
+
+        function handleAddMusic(e) {
+            e.preventDefault();
+            const target = document.getElementById('music-target-list').value;
+            const title = document.getElementById('music-title-input').value.trim();
+            const artist = document.getElementById('music-artist-input').value.trim() || 'Studio Lens';
+            const genre = document.getElementById('music-genre-input').value;
+            const duration = document.getElementById('music-duration-input').value.trim() || '01:15';
+            const notes = document.getElementById('music-notes-input').value.trim();
+            const urlInput = document.getElementById('music-url-input').value.trim();
+            const fileInput = document.getElementById('music-file-input');
+
+            let finalAudioUrl = urlInput;
+            let fileExt = 'mp3';
+            if (fileInput.files && fileInput.files[0]) {
+                const uploadedFile = fileInput.files[0];
+                finalAudioUrl = URL.createObjectURL(uploadedFile);
+                const nameParts = uploadedFile.name.split('.');
+                if (nameParts.length > 1) {
+                    fileExt = nameParts.pop().toLowerCase();
+                }
+            }
+
+            const presetMap = {
+                'Electronic': 'pulse',
+                'Synthwave': 'synthwave',
+                'Lo-Fi': 'lofi',
+                'Chill': 'chill',
+                'Acoustic': 'piano',
+                'Ambient': 'ambient'
+            };
+
+            const newTrack = {
+                id: Date.now(),
+                title,
+                artist,
+                genre,
+                duration,
+                durationSec: 75,
+                cover: target === 'music2'
+                    ? 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=400&q=80'
+                    : 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=400&q=80',
+                synthPreset: presetMap[genre] || 'ambient',
+                audioUrl: finalAudioUrl,
+                fileExt,
+                notes: notes || (target === 'music2' ? 'Added to Music 2 library.' : 'Added to Music showcase.')
+            };
+
+            closeAddMusicModal();
+
+            if (target === 'music2') {
+                music2Data.unshift(newTrack);
+                filterMusic2('All');
+                showToast(`"${title}" added to Music 2`);
+            } else {
+                musicData.unshift(newTrack);
+                filterMusic('All');
+                showToast(`"${title}" added to Music`);
+            }
+        }
+
+        // =========================================================================
+        // 11. TOAST NOTIFICATION HELPER
+        // =========================================================================
+        let toastTimeout;
+        function showToast(message) {
+            const banner = document.getElementById('toast-banner');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+
+            banner.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
