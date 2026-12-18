@@ -43,3 +43,26 @@ Check the repository's Actions tab for a failed workflow. Also check that:
 PRIVACY
 A GitHub Pages website is public. Anyone with the website address may be able to view
 and download photos and music. Do not upload private material.
+
+
+LOCAL BASH SCRIPT FOR MUSIC INDEXING (NO GITHUB ACTIONS NEEDED)
+
+This version uses a small script in media/music/update-music-list.sh.
+After copying MP3 files into media/music, open a terminal in that folder and run:
+
+    ./update-music-list.sh
+
+The script scans all MP3 files in that folder and updates music-list.js in the
+website's main folder. It uses the filename as the track title, replacing
+underscores and hyphens with spaces.
+
+Then upload/commit the MP3 files and the updated music-list.js to GitHub.
+The Music page will display the new tracks after GitHub Pages republishes.
+
+GitHub Pages setting for this version:
+Settings > Pages > Build and deployment > Source:
+choose "Deploy from a branch", then select branch "main" and folder "/ (root)".
+This version does not require the GitHub Actions workflow.
+
+Note: Run the script again whenever you add or remove MP3 files. The script does
+not upload anything to GitHub; it only creates the index file locally.
