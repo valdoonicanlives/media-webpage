@@ -1,7 +1,7 @@
 (() => {
     const media = window.FAMILY_MEDIA || {};
 
-    // Photo albums
+    // Photo album gallery
     const gallery = document.getElementById("photo-gallery");
 
     if (gallery) {
@@ -18,11 +18,12 @@
             });
 
             gallery.replaceChildren();
+
             const photos = (media.photos && media.photos[album]) || [];
             empty.hidden = photos.length > 0;
 
             photos.forEach((photo) => {
-                const src = `media/photos/${album}/${photo.file}`;
+                const src = `./media/photos/${album}/${photo.file}`;
                 const title = photo.title || photo.file;
                 const card = document.createElement("article");
                 card.className = "photo-card";
@@ -49,6 +50,7 @@
 
                 const info = document.createElement("div");
                 info.className = "photo-info";
+
                 const name = document.createElement("span");
                 name.className = "photo-title";
                 name.textContent = title;
@@ -74,33 +76,38 @@
         });
 
         viewer.addEventListener("click", (event) => {
-            if (event.target === viewer) viewer.close();
+            if (event.target === viewer) {
+                viewer.close();
+            }
         });
 
         showAlbum("general");
     }
 
-    // Music tracks are generated from the contents of media/music at deployment.
+    // Music page: tracks are loaded from the generated music-list.js file.
     const musicList = document.getElementById("music-list");
 
     if (musicList) {
-        const tracks = window.FAMILY_MUSIC || [];
+        const tracks = Array.isArray(window.FAMILY_MUSIC) ? window.FAMILY_MUSIC : [];
         const empty = document.getElementById("music-empty");
         empty.hidden = tracks.length > 0;
 
         tracks.forEach((track) => {
-            const src = `media/music/${track.file}`;
+            const src = `./media/music/${encodeURIComponent(track.file)}`;
             const item = document.createElement("article");
             item.className = "music-item";
 
             const meta = document.createElement("div");
             meta.className = "music-meta";
+
             const title = document.createElement("span");
             title.className = "music-title";
             title.textContent = track.title || track.file;
+
             const artist = document.createElement("span");
             artist.className = "music-artist";
             artist.textContent = track.artist || "";
+
             meta.append(title, artist);
 
             const audio = document.createElement("audio");

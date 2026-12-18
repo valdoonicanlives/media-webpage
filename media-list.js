@@ -1,4 +1,4 @@
-// Add photo filenames below. Music is indexed automatically from media/music.
+// Photo filenames only. Music is indexed automatically during GitHub deployment.
 window.FAMILY_MEDIA = {
     photos: {
         general: [

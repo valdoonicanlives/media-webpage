@@ -1,45 +1,50 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A family collection of photographs and music.">
-  <title>Our Family Collection</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Our Family Website</title>
+    <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="index.html">Our Family Collection</a>
-    <nav aria-label="Main navigation">
-      <a class="active" href="index.html">Home</a>
-      <a href="photos.html">Photos</a>
-      <a href="music.html">Music</a>
-    </nav>
-  </header>
+<body class="home-page">
+    <header class="home-header">
+        <div class="header-mark" aria-hidden="true">⌂</div>
+        <p class="eyebrow">A little place for our memories</p>
+        <h1>Our Family Website</h1>
+        <p class="intro">Photos, old memories and music to enjoy together.</p>
+    </header>
 
-  <main>
-    <section class="hero">
-      <p class="eyebrow">A place for family memories</p>
-      <h1>Memories to enjoy<br>and share.</h1>
-      <p class="intro">Welcome to our family collection. Browse photographs, listen to music and download anything you'd like to keep.</p>
-      <div class="hero-actions">
-        <a class="button button-light" href="photos.html">Explore photos</a>
-        <a class="button button-outline" href="music.html">Listen to music</a>
-      </div>
-    </section>
+    <main class="home-main">
+        <a class="home-card photos-card" href="./photos.html">
+            <div class="card-art photo-art" aria-hidden="true">
+                <span class="art-sun"></span>
+                <span class="art-hill hill-one"></span>
+                <span class="art-hill hill-two"></span>
+                <span class="art-frame">▧</span>
+            </div>
+            <div class="card-copy">
+                <span class="card-kicker">Browse the albums</span>
+                <h2>Family Photos</h2>
+                <p>Family moments, special occasions and photographs from years gone by.</p>
+                <span class="card-link">Open photo albums <span aria-hidden="true">→</span></span>
+            </div>
+        </a>
 
-    <section class="choice-grid" aria-label="Explore the collection">
-      <a class="choice-card photo-card" href="photos.html">
-        <div class="choice-icon" aria-hidden="true">▧</div>
-        <div><p class="eyebrow">The gallery</p><h2>Family photos</h2><p>Browse our pictures and download your favourites.</p><span class="text-link">View photos →</span></div>
-      </a>
-      <a class="choice-card music-card" href="music.html">
-        <div class="choice-icon" aria-hidden="true">♫</div>
-        <div><p class="eyebrow">The collection</p><h2>Music</h2><p>Listen to the music collection or save tracks to your device.</p><span class="text-link">Listen now →</span></div>
-      </a>
-    </section>
-  </main>
+        <a class="home-card music-card" href="./music.html">
+            <div class="card-art music-art" aria-hidden="true">
+                <span class="music-note note-one">♪</span>
+                <span class="music-note note-two">♫</span>
+                <span class="music-disc"></span>
+            </div>
+            <div class="card-copy">
+                <span class="card-kicker">Listen and enjoy</span>
+                <h2>Our Music</h2>
+                <p>A collection of favourite tracks, ready to play whenever you like.</p>
+                <span class="card-link">Open music collection <span aria-hidden="true">→</span></span>
+            </div>
+        </a>
+    </main>
 
-  <footer><span>Made for family</span><span>Our Family Collection</span></footer>
+    <footer class="home-footer">Made for family, memories and music.</footer>
 </body>
 </html>

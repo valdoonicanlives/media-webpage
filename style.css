@@ -1,0 +1,488 @@
+/* Shared layout */
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #29332e;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+}
+
+a {
+    color: inherit;
+}
+
+/* Home page */
+.home-page {
+    background:
+        radial-gradient(circle at 12% 8%, #e8eee5 0, transparent 30rem),
+        linear-gradient(135deg, #f8f7f1, #edf2ec);
+}
+
+.home-header {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 4.2rem 1.25rem 2.4rem;
+    text-align: center;
+}
+
+.header-mark {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 1.2rem;
+    border-radius: 17px;
+    background: #dce8dc;
+    color: #456b53;
+    font-size: 2rem;
+}
+
+.eyebrow {
+    margin: 0 0 .6rem;
+    color: #718071;
+    font-size: .75rem;
+    font-weight: 750;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.home-header h1,
+.page-header h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 500;
+    letter-spacing: -.035em;
+}
+
+.intro {
+    max-width: 550px;
+    margin: 1rem auto 0;
+    color: #69756c;
+    font-size: 1.08rem;
+    line-height: 1.65;
+}
+
+.home-main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    width: min(940px, calc(100% - 2.5rem));
+    margin: 0 auto 4rem;
+}
+
+.home-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 430px;
+    border: 1px solid #e0e5dc;
+    border-radius: 22px;
+    background: #fffefa;
+    box-shadow: 0 14px 40px #344c3510;
+    text-decoration: none;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.home-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 46px #344c351c;
+}
+
+.card-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 205px;
+    overflow: hidden;
+}
+
+.photo-art {
+    background: linear-gradient(145deg, #e8d8b8, #c8d8c6);
+}
+
+.art-sun {
+    position: absolute;
+    top: 28px;
+    right: 24%;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: #f7e8bb;
+}
+
+.art-hill {
+    position: absolute;
+    bottom: -64px;
+    width: 115%;
+    height: 150px;
+    border-radius: 50% 50% 0 0;
+}
+
+.hill-one {
+    left: -20%;
+    background: #8da78a;
+    transform: rotate(-8deg);
+}
+
+.hill-two {
+    right: -25%;
+    bottom: -88px;
+    background: #68856e;
+    transform: rotate(9deg);
+}
+
+.art-frame {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 94px;
+    height: 94px;
+    border: 7px solid #fffaf0;
+    border-radius: 12px;
+    background: #f6f0df;
+    color: #778d78;
+    font-size: 3.6rem;
+    box-shadow: 0 10px 24px #263e2930;
+    transform: rotate(-7deg);
+}
+
+.music-art {
+    background: linear-gradient(145deg, #d9e7dc, #a9c5b0);
+}
+
+.music-disc {
+    position: absolute;
+    width: 145px;
+    height: 145px;
+    border: 12px solid #304e40;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, #536f5d 0 3px, #405d4c 4px 7px);
+    box-shadow: 0 12px 25px #263e2930;
+}
+
+.music-disc::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 32px;
+    height: 32px;
+    border: 7px solid #f4edda;
+    border-radius: 50%;
+    background: #b58b5d;
+    content: "";
+    transform: translate(-50%, -50%);
+}
+
+.music-note {
+    position: absolute;
+    z-index: 1;
+    color: #fff8e9;
+    font-family: Georgia, serif;
+    text-shadow: 0 4px 8px #2c493a55;
+}
+
+.note-one {
+    top: 20px;
+    left: 22%;
+    font-size: 3.5rem;
+    transform: rotate(-12deg);
+}
+
+.note-two {
+    right: 18%;
+    bottom: 13px;
+    font-size: 4.5rem;
+    transform: rotate(12deg);
+}
+
+.card-copy {
+    padding: 1.55rem 1.7rem 1.8rem;
+}
+
+.card-kicker {
+    color: #819080;
+    font-size: .72rem;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.card-copy h2 {
+    margin: .45rem 0 .55rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.8rem;
+    font-weight: 500;
+}
+
+.card-copy p {
+    min-height: 3.2em;
+    margin: 0;
+    color: #68746b;
+    line-height: 1.6;
+}
+
+.card-link {
+    display: inline-block;
+    margin-top: 1.1rem;
+    color: #456b53;
+    font-size: .92rem;
+    font-weight: 750;
+}
+
+.home-footer {
+    padding: 0 1rem 2rem;
+    color: #879087;
+    font-size: .85rem;
+    text-align: center;
+}
+
+/* Photos page: cream */
+.photos-page {
+    background: #f5efdf;
+}
+
+/* Music page: soft green */
+.music-page {
+    background: #dcebdd;
+}
+
+.page-header {
+    padding: 2.5rem 1rem 2rem;
+    text-align: center;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    color: #496b52;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.page-header h1 {
+    font-size: clamp(2.2rem, 5vw, 3.3rem);
+}
+
+.page-header > p:last-child {
+    color: #68746b;
+}
+
+.page-main {
+    width: min(1100px, calc(100% - 2rem));
+    margin: 0 auto 4rem;
+}
+
+.album-tabs {
+    display: flex;
+    justify-content: center;
+    gap: .75rem;
+    margin: .5rem 0 2rem;
+    flex-wrap: wrap;
+}
+
+.album-tab {
+    padding: .75rem 1.35rem;
+    border: 1px solid #b9ad91;
+    border-radius: 999px;
+    background: #fffaf0;
+    color: #514832;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.album-tab.active {
+    border-color: #6d6246;
+    background: #6d6246;
+    color: white;
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 1rem;
+}
+
+.photo-card {
+    overflow: hidden;
+    border: 1px solid #e6dcc5;
+    border-radius: 12px;
+    background: #fffdf8;
+    box-shadow: 0 4px 14px #51483212;
+}
+
+.photo-open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+
+.photo-open img {
+    display: block;
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.photo-info,
+.music-meta,
+.viewer-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .75rem .85rem;
+}
+
+.photo-title,
+.music-title {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.download-link {
+    color: #496c54;
+    font-size: .9rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.download-link:hover {
+    text-decoration: underline;
+}
+
+.empty-message {
+    padding: 2rem 1rem;
+    color: #746b58;
+    text-align: center;
+}
+
+.music-list {
+    display: grid;
+    max-width: 760px;
+    gap: 1rem;
+    margin: 0 auto;
+}
+
+.music-item {
+    padding: 1.1rem 1.25rem;
+    border: 1px solid #c8dbc9;
+    border-radius: 14px;
+    background: #f8fff8;
+    box-shadow: 0 4px 14px #26452b0d;
+}
+
+.music-meta {
+    padding: 0 0 .7rem;
+}
+
+.music-artist {
+    color: #637568;
+    font-size: .92rem;
+}
+
+.music-item audio {
+    width: 100%;
+}
+
+.music-download {
+    display: inline-block;
+    margin-top: .55rem;
+}
+
+.photo-viewer {
+    width: min(94vw, 1000px);
+    max-width: none;
+    max-height: 94vh;
+    padding: 1rem;
+    border: 0;
+    border-radius: 14px;
+    background: #fffdf8;
+    box-shadow: 0 20px 70px #0005;
+}
+
+.photo-viewer::backdrop {
+    background: #111b;
+}
+
+.photo-viewer img {
+    display: block;
+    max-width: 100%;
+    max-height: 76vh;
+    margin: auto;
+    object-fit: contain;
+}
+
+.close-viewer {
+    position: absolute;
+    top: .45rem;
+    right: .65rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+@media (max-width: 650px) {
+    .home-header {
+        padding-top: 2.8rem;
+    }
+
+    .home-main {
+        grid-template-columns: 1fr;
+        max-width: 460px;
+    }
+
+    .home-card {
+        min-height: auto;
+    }
+
+    .card-art {
+        height: 175px;
+    }
+
+    .photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .65rem;
+    }
+
+    .photo-open img {
+        height: 145px;
+    }
+
+    .photo-info {
+        display: block;
+        padding: .6rem;
+    }
+
+    .photo-info .download-link {
+        display: inline-block;
+        margin-top: .35rem;
+    }
+
+    .viewer-caption {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

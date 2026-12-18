@@ -1,34 +1,45 @@
-FAMILY WEBSITE — AUTOMATIC MUSIC INDEXING
+FAMILY WEBSITE — FIXED VERSION WITH AUTOMATIC MP3 INDEXING
 
-MP3 files placed in media/music are automatically listed on the Music page. You no longer
-need to add music filenames to media-list.js.
+IMPORTANT: UPLOAD THE CONTENTS OF THIS ZIP TO THE ROOT OF YOUR GITHUB REPOSITORY.
+Do not upload the enclosing folder as an extra nested directory. The repository root
+must contain index.html, style.css, photos.html, music.html and the .github folder.
 
-HOW IT WORKS
-GitHub Pages is a static website host and cannot automatically read a folder listing.
-This package includes a GitHub Actions workflow. Each time you push an update to the main
-branch, it scans media/music for .mp3 files, creates music-list.js, and publishes that
-index with the website.
+AUTOMATIC MUSIC INDEXING
+GitHub Pages is a static host. It cannot list folder contents live in a browser.
+This version uses GitHub Actions to scan media/music and create music-list.js whenever
+you push a change to the main branch.
+
+To enable it:
+1. Upload all files and folders from this package to the ROOT of your repository.
+2. On GitHub, open Settings > Pages.
+3. Under Build and deployment > Source, choose GitHub Actions.
+4. Commit/push the files to the main branch.
+5. Open the Actions tab. Wait for "Build and publish family website" to finish.
+6. Visit the site and refresh it. New MP3 tracks should be listed.
 
 ADDING MUSIC
-1. Put your .mp3 files in media/music.
-2. Upload/commit the new files to your GitHub repository.
-3. GitHub Actions automatically scans the folder and publishes the updated site.
-4. After the workflow finishes, the tracks appear on the Music page.
-The track title is taken from the filename; underscores and hyphens become spaces.
-
-IMPORTANT GITHUB PAGES SETTING
-1. Open your GitHub repository and go to Settings > Pages.
-2. Under Build and deployment > Source, select GitHub Actions.
-3. Save, push this updated website to the main branch, then check the Actions tab.
-4. Wait for "Build and publish family website" to finish successfully.
+Put every MP3 file directly into media/music/. Do not add it to media-list.js.
+The track title is derived from the filename. Underscores and hyphens become spaces.
+When you upload more MP3s to GitHub, the workflow indexes them on the next deployment.
 
 ADDING PHOTOS
-Photos still use media-list.js. Put General photos in media/photos/general/ and Old Photos
-in media/photos/old-photos/, then add each filename to the matching album in media-list.js.
+General album: media/photos/general/
+Old Photos album: media/photos/old-photos/
+Add the image filename to the matching album in media-list.js.
 
-The Photos page retains its cream background, album tabs, enlarged viewer and downloads.
-The Music page retains its soft green background, audio players and download links.
+MAIN PAGE
+The home page has been restored with a designed layout and two large navigation cards.
+The Photos page keeps its cream background. The Music page keeps its soft green background.
+The photo viewer, photo downloads, music players and music downloads are retained.
+
+IF THE MUSIC STILL DOES NOT APPEAR
+Check the repository's Actions tab for a failed workflow. Also check that:
+- The folder is exactly named media/music (lowercase).
+- MP3 files are directly inside media/music, not in another subfolder.
+- GitHub Pages Source is set to GitHub Actions.
+- The workflow is running on the branch named main. If your repository's default
+  branch is named master or something else, change "main" in .github/workflows/pages.yml.
 
 PRIVACY
-A GitHub Pages site is public. Anyone with the website address may be able to view and
-download the photos and music. Do not upload anything you want to keep private.
+A GitHub Pages website is public. Anyone with the website address may be able to view
+and download photos and music. Do not upload private material.
