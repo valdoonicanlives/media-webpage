@@ -2,7 +2,7 @@
 window.FAMILY_MEDIA = {
     photos: {
         general: [
-            // { file: "family-holiday.jpg", title: "Family holiday" }
+            { file: "/media/photos/Maud-85Third.jpg", title: "Maudx85" }
         ],
         "old-photos": [
             // { file: "grandparents.jpg", title: "Grandparents" }
