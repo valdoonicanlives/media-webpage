@@ -93,7 +93,12 @@
         empty.hidden = tracks.length > 0;
 
         tracks.forEach((track) => {
-            const src = `./media/music/${encodeURIComponent(track.file)}`;
+            // music-list.js may hold a bare file name or a path such as
+            // "/media/music/Song.mp3". Keep only the file name and build the
+            // address relative to this page, so it also works when the site
+            // lives in a sub-folder (https://name.github.io/repo/).
+            const fileName = track.file.split("/").pop();
+            const src = `./media/music/${encodeURIComponent(fileName)}`;
             const item = document.createElement("article");
             item.className = "music-item";
 
@@ -102,7 +107,7 @@
 
             const title = document.createElement("span");
             title.className = "music-title";
-            title.textContent = track.title || track.file;
+            title.textContent = track.title || fileName;
 
             const artist = document.createElement("span");
             artist.className = "music-artist";
@@ -118,7 +123,7 @@
             const download = document.createElement("a");
             download.className = "download-link music-download";
             download.href = src;
-            download.download = track.file;
+            download.download = fileName;
             download.textContent = "Download track";
 
             item.append(meta, audio, download);
