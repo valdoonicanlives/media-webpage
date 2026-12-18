@@ -1,89 +1,121 @@
 (() => {
-  const media = window.FAMILY_MEDIA || { photos: [], music: [] };
-  const path = (kind, file) => `media/${kind}/${encodeURIComponent(file).replaceAll('%2F', '/')}`;
+    const media = window.FAMILY_MEDIA || {};
 
-  const gallery = document.getElementById('photo-gallery');
-  if (gallery) {
-    const photos = media.photos || [];
-    document.getElementById('photo-empty').hidden = photos.length > 0;
-    photos.forEach((photo) => {
-      const src = path('photos', photo.file);
-      const card = document.createElement('article');
-      card.className = 'photo-card-item';
+    // Photo albums
+    const gallery = document.getElementById("photo-gallery");
 
-      const open = document.createElement('button');
-      open.className = 'photo-open';
-      open.type = 'button';
-      open.setAttribute('aria-label', `View ${photo.title || photo.file}`);
-      const img = document.createElement('img');
-      img.src = src;
-      img.alt = photo.title || photo.file;
-      img.loading = 'lazy';
-      img.onerror = () => card.remove();
-      open.append(img);
-      open.addEventListener('click', () => {
-        const dialog = document.getElementById('photo-viewer');
-        document.getElementById('viewer-image').src = src;
-        document.getElementById('viewer-image').alt = photo.title || photo.file;
-        document.getElementById('viewer-title').textContent = photo.title || photo.file;
-        const download = document.getElementById('viewer-download');
-        download.href = src;
-        download.download = photo.file;
-        dialog.showModal();
-      });
+    if (gallery) {
+        const tabs = [...document.querySelectorAll(".album-tab")];
+        const empty = document.getElementById("photo-empty");
+        const viewer = document.getElementById("photo-viewer");
+        const viewerImage = document.getElementById("viewer-image");
+        const viewerTitle = document.getElementById("viewer-title");
+        const viewerDownload = document.getElementById("viewer-download");
 
-      const caption = document.createElement('div');
-      caption.className = 'photo-caption';
-      const title = document.createElement('span');
-      title.textContent = photo.title || photo.file;
-      const link = document.createElement('a');
-      link.href = src;
-      link.download = photo.file;
-      link.textContent = 'Download';
-      caption.append(title, link);
-      card.append(open, caption);
-      gallery.append(card);
-    });
-  }
+        function showAlbum(album) {
+            tabs.forEach((tab) => {
+                tab.classList.toggle("active", tab.dataset.album === album);
+            });
 
-  const viewer = document.getElementById('photo-viewer');
-  if (viewer) {
-    viewer.querySelector('.viewer-close').addEventListener('click', () => viewer.close());
-    viewer.addEventListener('click', (event) => {
-      if (event.target === viewer) viewer.close();
-    });
-  }
+            gallery.replaceChildren();
+            const photos = (media.photos && media.photos[album]) || [];
+            empty.hidden = photos.length > 0;
 
-  const musicList = document.getElementById('music-list');
-  if (musicList) {
-    const tracks = media.music || [];
-    document.getElementById('music-empty').hidden = tracks.length > 0;
-    tracks.forEach((track, index) => {
-      const src = path('music', track.file);
-      const item = document.createElement('article');
-      item.className = 'track';
-      const number = document.createElement('span');
-      number.className = 'track-number';
-      number.textContent = String(index + 1).padStart(2, '0');
-      const info = document.createElement('div');
-      info.className = 'track-info';
-      const title = document.createElement('h2');
-      title.textContent = track.title || track.file;
-      const artist = document.createElement('p');
-      artist.textContent = track.artist || 'Family collection';
-      info.append(title, artist);
-      const audio = document.createElement('audio');
-      audio.controls = true;
-      audio.preload = 'none';
-      audio.src = src;
-      audio.onerror = () => { item.classList.add('track-unavailable'); };
-      const download = document.createElement('a');
-      download.className = 'download-link';
-      download.href = src;
-      download.download = track.file;
-      download.textContent = 'Download';
-      item.append(number, info, audio, download);
-      musicList.append(item);
-    });
-  }
+            photos.forEach((photo) => {
+                const src = `media/photos/${album}/${photo.file}`;
+                const title = photo.title || photo.file;
+                const card = document.createElement("article");
+                card.className = "photo-card";
+
+                const openButton = document.createElement("button");
+                openButton.type = "button";
+                openButton.className = "photo-open";
+                openButton.setAttribute("aria-label", `View ${title}`);
+
+                const image = document.createElement("img");
+                image.src = src;
+                image.alt = title;
+                image.loading = "lazy";
+                openButton.append(image);
+
+                openButton.addEventListener("click", () => {
+                    viewerImage.src = src;
+                    viewerImage.alt = title;
+                    viewerTitle.textContent = title;
+                    viewerDownload.href = src;
+                    viewerDownload.download = photo.file;
+                    viewer.showModal();
+                });
+
+                const info = document.createElement("div");
+                info.className = "photo-info";
+                const name = document.createElement("span");
+                name.className = "photo-title";
+                name.textContent = title;
+
+                const download = document.createElement("a");
+                download.className = "download-link";
+                download.href = src;
+                download.download = photo.file;
+                download.textContent = "Download";
+
+                info.append(name, download);
+                card.append(openButton, info);
+                gallery.append(card);
+            });
+        }
+
+        tabs.forEach((tab) => {
+            tab.addEventListener("click", () => showAlbum(tab.dataset.album));
+        });
+
+        document.getElementById("close-viewer").addEventListener("click", () => {
+            viewer.close();
+        });
+
+        viewer.addEventListener("click", (event) => {
+            if (event.target === viewer) viewer.close();
+        });
+
+        showAlbum("general");
+    }
+
+    // Music tracks are generated from the contents of media/music at deployment.
+    const musicList = document.getElementById("music-list");
+
+    if (musicList) {
+        const tracks = window.FAMILY_MUSIC || [];
+        const empty = document.getElementById("music-empty");
+        empty.hidden = tracks.length > 0;
+
+        tracks.forEach((track) => {
+            const src = `media/music/${track.file}`;
+            const item = document.createElement("article");
+            item.className = "music-item";
+
+            const meta = document.createElement("div");
+            meta.className = "music-meta";
+            const title = document.createElement("span");
+            title.className = "music-title";
+            title.textContent = track.title || track.file;
+            const artist = document.createElement("span");
+            artist.className = "music-artist";
+            artist.textContent = track.artist || "";
+            meta.append(title, artist);
+
+            const audio = document.createElement("audio");
+            audio.controls = true;
+            audio.preload = "none";
+            audio.src = src;
+
+            const download = document.createElement("a");
+            download.className = "download-link music-download";
+            download.href = src;
+            download.download = track.file;
+            download.textContent = "Download track";
+
+            item.append(meta, audio, download);
+            musicList.append(item);
+        });
+    }
 })();

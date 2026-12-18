@@ -1,27 +1,24 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Music | Our Family Collection</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="media-list.js" defer></script>
-  <script src="script.js" defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Family Music</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="index.html">Our Family Collection</a>
-    <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="photos.html">Photos</a><a class="active" href="music.html">Music</a></nav>
-  </header>
-  <main class="page-main">
-    <section class="page-heading">
-      <p class="eyebrow">The collection</p>
-      <h1>Music</h1>
-      <p>Listen to the tracks below. You can play them here or download them to your own device.</p>
-    </section>
-    <section id="music-list" class="music-list" aria-live="polite"></section>
-    <p id="music-empty" class="empty-message" hidden>No music has been added yet. Add MP3, OGG or WAV files to <code>media/music/</code> and list them in <code>media-list.js</code>.</p>
-  </main>
-  <footer><span>Made for family</span><a href="index.html">Back to home ↑</a></footer>
+<body class="music-page">
+    <header class="page-header">
+        <a class="back-link" href="index.html">← Home</a>
+        <h1>Family Music</h1>
+        <p>Listen to the music collection</p>
+    </header>
+
+    <main class="page-main">
+        <section id="music-list" class="music-list"></section>
+        <p id="music-empty" class="empty-message">No MP3 files have been added yet.</p>
+    </main>
+
+    <script src="music-list.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>

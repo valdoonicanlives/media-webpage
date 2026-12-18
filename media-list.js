@@ -1,23 +1,11 @@
-/*
-  YOUR MEDIA LIST
-  Add each filename to the appropriate list below.
-  The file itself must be placed in the matching folder:
-    Photos: media/photos/
-    Music:  media/music/
-
-  Example:
-    { file: "summer-holiday.jpg", title: "Summer holiday" }
-    { file: "my-song.mp3", title: "My song", artist: "Family recording" }
-
-  Use the exact filename, including capital letters and file extension.
-*/
+// Add photo filenames below. Music is indexed automatically from media/music.
 window.FAMILY_MEDIA = {
-  photos: [
-     { file: "maud-85Third.jpg", title: "Maud-at-third-street" },
-     { file: "Maud-West-View.jpg", title: "Maud-West-View" }
-  ],
-  music: [
-     { file: "Death-on-Two-Legs.mp3", title: "Death-0n-two-legs", artist: "Queen" },
-    // { file: "song2.mp3", title: "Another song" }
-  ]
+    photos: {
+        general: [
+            // { file: "family-holiday.jpg", title: "Family holiday" }
+        ],
+        "old-photos": [
+            // { file: "grandparents.jpg", title: "Grandparents" }
+        ]
+    }
 };

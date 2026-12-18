@@ -1,1 +1,1 @@
-Put your music files in this folder. Then add their filenames and titles to the music list in ../media-list.js.
+Put MP3 files in this folder. They are automatically indexed when GitHub Pages builds the site.
