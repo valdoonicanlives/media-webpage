@@ -124,7 +124,7 @@
             download.className = "download-link music-download";
             download.href = src;
             download.download = fileName;
-            download.textContent = "Download track";
+            download.textContent = "↓ Download track";
 
             item.append(meta, audio, download);
             musicList.append(item);

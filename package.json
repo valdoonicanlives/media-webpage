@@ -1,0 +1,16 @@
+{
+  "name": "our-family-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Our Family Website — photos, old memories and music to enjoy together.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check script.js && node --check media-list.js && node --check music-list.js",
+    "lint": "node --check server.js && node --check script.js && node --check media-list.js && node --check music-list.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
