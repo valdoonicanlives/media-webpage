@@ -131,3 +131,14 @@
         });
     }
 })();
+// below was added last , hope it doesnt break things DK
+// Allow only one music track to play at a time
+document.addEventListener("play", function (event) {
+    if (event.target.tagName === "AUDIO") {
+        document.querySelectorAll("audio").forEach(function (player) {
+            if (player !== event.target) {
+                player.pause();
+            }
+        });
+    }
+}, true);

@@ -106,7 +106,7 @@ a {
 }
 
 .photo-art {
-    background: linear-gradient(145deg, #e8d8b8, #c8d8c6);
+    background: linear-gradient(145deg, #F7DFAD, #F7E5CF);
 }
 
 .art-sun {
@@ -242,18 +242,18 @@ a {
 .home-footer {
     padding: 0 1rem 2rem;
     color: #879087;
-    font-size: .85rem;
+    font-size: 1.8rem;
     text-align: center;
 }
 
 /* Photos page: cream */
 .photos-page {
-    background: #f5efdf;
+    background: #DA6CE7;
 }
 
 /* Music page: soft green */
 .music-page {
-    background: #dcebdd;
+    background: #76A2F3;
 }
 
 .page-header {
@@ -415,12 +415,12 @@ a {
     padding: 1rem;
     border: 0;
     border-radius: 14px;
-    background: #fffdf8;
+    background: #7F7F7F;
     box-shadow: 0 20px 70px #0005;
 }
 
 .photo-viewer::backdrop {
-    background: #111b;
+    background: #EB96F4;
 }
 
 .photo-viewer img {
